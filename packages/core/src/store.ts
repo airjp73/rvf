@@ -1031,6 +1031,7 @@ export const createFormStateStore = ({
       ///////// Other actions
       reset: (nextValues = get().defaultValues) => {
         mutableImplStore.experimental_eventListener?.onFormReset?.(nextValues);
+        const hasFieldArrays = Object.keys(get().fieldArrayKeys).length > 0;
         set((state) => {
           state.values = nextValues;
           state.defaultValues = nextValues;
@@ -1044,7 +1045,15 @@ export const createFormStateStore = ({
           state.submitStatus = "idle";
         });
 
-        if (get().submitSource === "dom") {
+        // Only wait for a rerender if something is going to rerender.
+        // Otherwise, the next validation waits forever.
+        if (
+          get().submitSource === "dom" &&
+          (hasFieldArrays ||
+            controlledFieldRefs
+              .names()
+              .some((fieldName) => !fieldSerializerRefs.has(fieldName)))
+        ) {
           void resolvers.queue();
         }
 

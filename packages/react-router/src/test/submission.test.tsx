@@ -1015,6 +1015,90 @@ it("should reset the form after a successful submission when resetAfterSubmit is
   expect(screen.getByTestId("bar")).toHaveValue("");
 });
 
+it("should be able to submit more than once when resetAfterSubmit is true", async () => {
+  const submit = vi.fn();
+  const validator = createValidator({
+    validate: (data) => Promise.resolve({ data, error: undefined }),
+  });
+
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => (
+        <ValidatedForm
+          validator={validator}
+          method="post"
+          resetAfterSubmit
+          handleSubmit={submit}
+        >
+          <input data-testid="foo" name="foo" />
+          <button type="submit" data-testid="submit" />
+        </ValidatedForm>
+      ),
+    },
+  ]);
+
+  render(<Stub />);
+
+  await userEvent.type(screen.getByTestId("foo"), "first");
+  await userEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.getByTestId("foo")).toHaveValue(""));
+
+  // user-event doesn't see the native form reset, so clear the input first
+  await userEvent.clear(screen.getByTestId("foo"));
+  await userEvent.type(screen.getByTestId("foo"), "second");
+  await userEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+  expect(submit).toHaveBeenLastCalledWith(
+    { foo: "second" },
+    expect.any(FormData),
+    expect.anything(),
+  );
+});
+
+it("should be able to submit to the action more than once when resetAfterSubmit is true", async () => {
+  const actionSpy = vi.fn();
+  const validator = createValidator({
+    validate: (data) => Promise.resolve({ data, error: undefined }),
+  });
+
+  const action = async ({ request }: ActionFunctionArgs) => {
+    const data = await validator.validate(await request.formData());
+    await nextTick();
+    if (data.error) return validationError(data.error);
+    actionSpy(data.data);
+    return { ok: true };
+  };
+
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => (
+        <ValidatedForm validator={validator} method="post" resetAfterSubmit>
+          <input data-testid="foo" name="foo" />
+          <button type="submit" data-testid="submit" />
+        </ValidatedForm>
+      ),
+      action,
+    },
+  ]);
+
+  render(<Stub />);
+
+  await userEvent.type(screen.getByTestId("foo"), "first");
+  await userEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(actionSpy).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.getByTestId("foo")).toHaveValue(""));
+
+  // user-event doesn't see the native form reset, so clear the input first
+  await userEvent.clear(screen.getByTestId("foo"));
+  await userEvent.type(screen.getByTestId("foo"), "second");
+  await userEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(actionSpy).toHaveBeenCalledTimes(2));
+  expect(actionSpy).toHaveBeenLastCalledWith({ foo: "second" });
+});
+
 it("should set the rvfFormId prop on submit", async () => {
   const validator = createValidator({
     validate: (data) => Promise.resolve({ data, error: undefined }),
