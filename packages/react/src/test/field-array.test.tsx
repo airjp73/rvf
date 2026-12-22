@@ -1682,3 +1682,49 @@ it("should blow up if an array is null", async () => {
 
   expect(() => result.current()).toThrow();
 });
+
+it.each([
+  ["push", (array: FieldArrayApi<string[]>) => array.push("quux")],
+  ["pop", (array: FieldArrayApi<string[]>) => array.pop()],
+  ["shift", (array: FieldArrayApi<string[]>) => array.shift()],
+  ["unshift", (array: FieldArrayApi<string[]>) => array.unshift("quux")],
+  ["insert", (array: FieldArrayApi<string[]>) => array.insert(1, "quux")],
+  ["move", (array: FieldArrayApi<string[]>) => array.move(0, 1)],
+  ["remove", (array: FieldArrayApi<string[]>) => array.remove(0)],
+  ["swap", (array: FieldArrayApi<string[]>) => array.swap(0, 1)],
+  ["replace", (array: FieldArrayApi<string[]>) => array.replace(0, "quux")],
+])("should mark the form as dirty after %s", async (_, operation) => {
+  const Comp = () => {
+    const form = useForm({
+      defaultValues: {
+        foo: ["bar", "baz"],
+      },
+      validator: successValidator,
+      handleSubmit: vi.fn(),
+    });
+
+    return (
+      <form {...form.getFormProps()}>
+        <pre data-testid="form-dirty">
+          {form.formState.isDirty ? "true" : "false"}
+        </pre>
+        <pre data-testid="foo-dirty">
+          {form.dirty("foo") ? "true" : "false"}
+        </pre>
+        <button
+          type="button"
+          data-testid="operation"
+          onClick={() => operation(form.array("foo"))}
+        />
+      </form>
+    );
+  };
+
+  render(<Comp />);
+  expect(screen.getByTestId("form-dirty")).toHaveTextContent("false");
+  expect(screen.getByTestId("foo-dirty")).toHaveTextContent("false");
+
+  await userEvent.click(screen.getByTestId("operation"));
+  expect(screen.getByTestId("form-dirty")).toHaveTextContent("true");
+  expect(screen.getByTestId("foo-dirty")).toHaveTextContent("true");
+});

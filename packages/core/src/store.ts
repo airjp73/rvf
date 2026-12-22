@@ -1141,9 +1141,10 @@ export const createFormStateStore = ({
 
           state.fieldArrayKeys[fieldName]?.push(genKey());
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
           state.defaultValueOverrides[`${fieldName}[${previousLength}]`] =
             value;
-          // no change to touched, dirty, or validationErrors
+          // no change to touched or validationErrors
         });
 
         void get().maybeValidateArrayOperation(
@@ -1163,6 +1164,7 @@ export const createFormStateStore = ({
           val.pop();
           state.fieldArrayKeys[fieldName]?.pop();
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
           deleteFieldsWithPrefix(
             [
               state.touchedFields,
@@ -1191,6 +1193,7 @@ export const createFormStateStore = ({
           val.shift();
           state.fieldArrayKeys[fieldName]?.shift();
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           deleteFieldsWithPrefix(
             [
@@ -1236,6 +1239,7 @@ export const createFormStateStore = ({
           val.unshift(value);
           state.fieldArrayKeys[fieldName]?.unshift(genKey());
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
           moveFieldArrayKeys(
             [
               state.touchedFields,
@@ -1277,6 +1281,7 @@ export const createFormStateStore = ({
           if (state.fieldArrayKeys[fieldName])
             insert(state.fieldArrayKeys[fieldName], insertAtIndex, genKey());
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           moveFieldArrayKeys(
             [
@@ -1314,6 +1319,7 @@ export const createFormStateStore = ({
           if (state.fieldArrayKeys[fieldName])
             move(state.fieldArrayKeys[fieldName], fromIndex, toIndex);
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           moveFieldArrayKeys(
             [
@@ -1355,6 +1361,7 @@ export const createFormStateStore = ({
           if (state.fieldArrayKeys[fieldName])
             remove(state.fieldArrayKeys[fieldName], removeIndex);
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           deleteFieldsWithPrefix(
             [
@@ -1409,6 +1416,7 @@ export const createFormStateStore = ({
           }
 
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           moveFieldArrayKeys(
             [
@@ -1449,6 +1457,7 @@ export const createFormStateStore = ({
           if (state.fieldArrayKeys[fieldName])
             replace(state.fieldArrayKeys[fieldName], index, genKey());
           state.arrayUpdateKeys[fieldName] = genKey();
+          state.dirtyFields[fieldName] = true;
 
           // Treat a replacement as a reset / new field at the same index.
           deleteFieldsWithPrefix(
