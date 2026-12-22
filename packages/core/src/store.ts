@@ -39,8 +39,10 @@ export const createRefStore = <Data>() => {
       if (symbol) {
         const el = symbolMaps.get(symbol);
         symbolMaps.delete(symbol);
-        if (!el)
-          throw new Error("Ref symbol not found. This is likely a bug in RVF");
+        // Some components (like ones from @headlessui/react) can call
+        // a ref with `null` that was never called with an element.
+        // There's nothing to remove in that case.
+        if (!el) return;
         elementRefs.remove(fieldName, el);
         return;
       }
