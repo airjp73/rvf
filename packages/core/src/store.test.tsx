@@ -258,6 +258,7 @@ describe("arrays", () => {
         "foo[0]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
       },
       validationErrors: {
@@ -309,6 +310,7 @@ describe("arrays", () => {
         "foo[0]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
       },
       validationErrors: {
@@ -401,6 +403,7 @@ describe("arrays", () => {
         "foo[0].name": true,
       },
       dirtyFields: {
+        "foo[0].notes": true,
         "foo[0].name": true,
       },
       validationErrors: {
@@ -463,6 +466,7 @@ describe("arrays", () => {
         "foo[0]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
       },
       validationErrors: {
@@ -521,6 +525,7 @@ describe("arrays", () => {
         "foo[0]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
       },
       validationErrors: {
@@ -578,7 +583,9 @@ describe("arrays", () => {
       defaultValueOverrides: {
         "foo[0].notes[0]": { text: "baz" },
       },
-      dirtyFields: {},
+      dirtyFields: {
+        "foo[0].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -602,7 +609,10 @@ describe("arrays", () => {
       values: {
         foo: [{ name: "bar", notes: [{ text: "baz" }] }],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[0].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -665,6 +675,7 @@ describe("arrays", () => {
         "foo[0]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
       },
       validationErrors: {
@@ -723,7 +734,9 @@ describe("arrays", () => {
       defaultValueOverrides: {
         "foo[0].notes[0].text": "jim",
       },
-      dirtyFields: {},
+      dirtyFields: {
+        "foo[0].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -746,7 +759,9 @@ describe("arrays", () => {
       values: {
         foo: [{ name: "value", notes: [{ text: "thing" }] }],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -815,6 +830,7 @@ describe("arrays", () => {
         "foo[2]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[1]": true,
         "foo[2]": true,
       },
@@ -883,7 +899,9 @@ describe("arrays", () => {
         "foo[1].notes[0]": { text: "baz" },
         "foo[1].notes[1]": { text: "another" },
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -914,7 +932,10 @@ describe("arrays", () => {
           { name: "value", notes: [{ text: "thing" }] },
         ],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[0].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -985,6 +1006,7 @@ describe("arrays", () => {
         "foo[2]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": true,
         "foo[2]": true,
       },
@@ -1057,7 +1079,9 @@ describe("arrays", () => {
         "foo[3]": { name: "jim", notes: [] },
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["a", expect.any(String), "b", "c"],
@@ -1094,7 +1118,10 @@ describe("arrays", () => {
         ],
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[0].notes": true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["a", expect.any(String), "b", "c"],
@@ -1170,6 +1197,7 @@ describe("arrays", () => {
         "foo[3]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[2]": true,
         "foo[3]": true,
@@ -1241,7 +1269,9 @@ describe("arrays", () => {
         "foo[1]": { name: "foo", notes: [] },
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["b", "c", "a"],
@@ -1269,7 +1299,10 @@ describe("arrays", () => {
         ],
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[2].notes": true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["b", "c", "a"],
@@ -1341,6 +1374,7 @@ describe("arrays", () => {
         "foo[2]": false,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[1]": true,
       },
@@ -1409,6 +1443,7 @@ describe("arrays", () => {
         "foo[2]": false,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[1]": true,
       },
@@ -1477,7 +1512,9 @@ describe("arrays", () => {
         "foo[1]": { name: "foo", notes: [] },
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["a", "c"],
@@ -1517,7 +1554,10 @@ describe("arrays", () => {
         ],
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[0].notes": true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: ["a", "c"],
@@ -1598,6 +1638,7 @@ describe("arrays", () => {
         "foo[3]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[2]": true,
         "foo[3]": true,
@@ -1678,6 +1719,7 @@ describe("arrays", () => {
         "foo[3]": true,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[2]": true,
         "foo[3]": true,
@@ -1726,7 +1768,9 @@ describe("arrays", () => {
         foo: [],
       },
       touchedFields: {},
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       validationErrors: {},
       fieldArrayKeys: {
         foo: [],
@@ -1777,7 +1821,9 @@ describe("arrays", () => {
           { name: "bar", notes: [{ text: "baz" }, { text: "another" }] },
         ],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -1810,7 +1856,10 @@ describe("arrays", () => {
           { name: "bar", notes: [{ text: "another" }, { text: "baz" }] },
         ],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[2].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -1890,6 +1939,7 @@ describe("arrays", () => {
         "foo[3]": false,
       },
       dirtyFields: {
+        foo: true,
         "foo[0]": false,
         "foo[2]": true,
       },
@@ -1960,7 +2010,9 @@ describe("arrays", () => {
         "foo[0]": { name: "foo", notes: [{ text: "bar" }] },
         "foo[1].notes[0]": { text: "thing" },
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
@@ -1988,7 +2040,10 @@ describe("arrays", () => {
           { name: "value", notes: [{ text: "jim" }] },
         ],
       },
-      dirtyFields: {},
+      dirtyFields: {
+        foo: true,
+        "foo[1].notes": true,
+      },
       touchedFields: {},
       validationErrors: {},
       fieldArrayKeys: {
