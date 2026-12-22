@@ -63,7 +63,7 @@ export const useRemixSubmit = (
 
   const handleSubmit = (
     modifiedFormData: FormData | GenericObject,
-    submitOptions?: SubmitOptions,
+    submitOptions?: SubmitOptions & { defaultShouldRevalidate?: boolean },
   ) => {
     const resolvers = withResolvers();
     resolver.current = resolvers;
