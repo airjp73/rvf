@@ -1163,3 +1163,118 @@ it("should cancel submit correctly when onBeforeSubmit cancels the submit", asyn
   });
   expect(screen.getByTestId("message")).toBeEmptyDOMElement();
 });
+
+it("should pass defaultShouldRevalidate through to the submit options", async () => {
+  const submitOptions = vi.fn();
+  const validator = createValidator({
+    validate: (data) => Promise.resolve({ data, error: undefined }),
+  });
+
+  const action = async ({ request }: ActionFunctionArgs) => {
+    const data = await validator.validate(await request.formData());
+    if (data.error) return validationError(data.error);
+    return { message: `You said: ${data.data.foo}` };
+  };
+
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => {
+        const fetcher = useFetcher<typeof action>();
+        const form = useForm({
+          fetcher: {
+            ...fetcher,
+            submit: ((target, options) => {
+              submitOptions(options);
+              return fetcher.submit(target, options);
+            }) as typeof fetcher.submit,
+          },
+          defaultValues: { foo: "" },
+          validator,
+          method: "post",
+          defaultShouldRevalidate: false,
+        });
+        return (
+          <form {...form.getFormProps()}>
+            {fetcher.data && !isValidationErrorResponse(fetcher.data) && (
+              <p>{fetcher.data.message}</p>
+            )}
+            <input data-testid="foo" {...form.field("foo").getInputProps()} />
+            <button type="submit" data-testid="submit" />
+          </form>
+        );
+      },
+      action,
+    },
+  ]);
+
+  render(<Stub />);
+
+  await userEvent.type(screen.getByTestId("foo"), "bar");
+  await userEvent.click(screen.getByTestId("submit"));
+
+  expect(await screen.findByText("You said: bar")).toBeInTheDocument();
+  expect(submitOptions).toHaveBeenCalledTimes(1);
+  expect(submitOptions).toHaveBeenCalledWith(
+    expect.objectContaining({ defaultShouldRevalidate: false }),
+  );
+});
+
+it("should pass defaultShouldRevalidate through to the submit options with the ValidatedForm component", async () => {
+  const submitOptions = vi.fn();
+  const validator = createValidator({
+    validate: (data) => Promise.resolve({ data, error: undefined }),
+  });
+
+  const action = async ({ request }: ActionFunctionArgs) => {
+    const data = await validator.validate(await request.formData());
+    if (data.error) return validationError(data.error);
+    return { message: `You said: ${data.data.foo}` };
+  };
+
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => {
+        const fetcher = useFetcher<typeof action>();
+        return (
+          <ValidatedForm
+            fetcher={{
+              ...fetcher,
+              submit: ((target, options) => {
+                submitOptions(options);
+                return fetcher.submit(target, options);
+              }) as typeof fetcher.submit,
+            }}
+            defaultValues={{ foo: "" }}
+            validator={validator}
+            method="post"
+            defaultShouldRevalidate={false}
+          >
+            {(form) => (
+              <>
+                {fetcher.data && !isValidationErrorResponse(fetcher.data) && (
+                  <p>{fetcher.data.message}</p>
+                )}
+                <input data-testid="foo" {...form.getInputProps("foo")} />
+                <button type="submit" data-testid="submit" />
+              </>
+            )}
+          </ValidatedForm>
+        );
+      },
+      action,
+    },
+  ]);
+
+  render(<Stub />);
+
+  await userEvent.type(screen.getByTestId("foo"), "bar");
+  await userEvent.click(screen.getByTestId("submit"));
+
+  expect(await screen.findByText("You said: bar")).toBeInTheDocument();
+  expect(submitOptions).toHaveBeenCalledTimes(1);
+  expect(submitOptions).toHaveBeenCalledWith(
+    expect.objectContaining({ defaultShouldRevalidate: false }),
+  );
+});

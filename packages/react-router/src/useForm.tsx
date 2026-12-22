@@ -71,6 +71,11 @@ export type RemixFormOpts<
   > &
   FormSubmitOpts<SchemaOutput, void> & {
     fetcher?: FetcherWithComponents<unknown>;
+    /**
+     * Passed through to react-router's `defaultShouldRevalidate` submit option.
+     * Requires react-router 7.15.0 or later.
+     */
+    defaultShouldRevalidate?: boolean;
   };
 
 /**
@@ -162,6 +167,7 @@ export function useForm<
       preventScrollReset: rvfOpts.preventScrollReset,
       relative: rvfOpts.relative,
       viewTransition: rvfOpts.viewTransition,
+      defaultShouldRevalidate: rvfOpts.defaultShouldRevalidate,
       action: getFormAction(),
 
       // Technically not type safe, but it isn't really possible to make it so.
