@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "../useForm";
 import userEvent from "@testing-library/user-event";
-import { forwardRef, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useRef } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RenderCounter } from "./util/RenderCounter";
 import { successValidator } from "./util/successValidator";
@@ -582,6 +582,67 @@ it("should work with custom components", async () => {
   expect(screen.getByTestId("foo")).toHaveValue("barbob");
   await userEvent.click(screen.getByTestId("set-foo"));
   expect(screen.getByTestId("foo")).toHaveValue("bob");
+});
+
+it("should not throw when a custom component calls an outdated ref with null", async () => {
+  const submit = vi.fn();
+  // Keeps a stable ref and calls the latest ref it was given,
+  // like the ref handling in @headlessui/react.
+  const Input = forwardRef((props: any, ref: any) => {
+    const latestRef = useRef(ref);
+    useEffect(() => {
+      latestRef.current = ref;
+    });
+    const stableRef = useCallback((el: HTMLInputElement | null) => {
+      latestRef.current(el);
+    }, []);
+    return <input data-testid="foo" {...props} ref={stableRef} />;
+  });
+
+  const TestComp = () => {
+    const [count, setCount] = useState(0);
+    const [show, setShow] = useState(true);
+    const form = useForm({
+      defaultValues: {
+        foo: "bar",
+        baz: "quux",
+      },
+      validator: successValidator,
+      handleSubmit: submit,
+    });
+
+    return (
+      <form {...form.getFormProps()} data-testid="form">
+        {show && <Input {...form.field("foo").getInputProps()} />}
+        <input {...form.field("baz").getInputProps()} />
+        <button
+          type="button"
+          data-testid="rerender"
+          onClick={() => setCount(count + 1)}
+        />
+        <button
+          type="button"
+          data-testid="hide"
+          onClick={() => setShow(false)}
+        />
+        <button type="submit" data-testid="submit" />
+      </form>
+    );
+  };
+
+  render(<TestComp />);
+  expect(screen.getByTestId("foo")).toHaveValue("bar");
+  await userEvent.click(screen.getByTestId("rerender"));
+  await userEvent.click(screen.getByTestId("hide"));
+  expect(screen.queryByTestId("foo")).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+  expect(submit).toHaveBeenCalledWith(
+    { baz: "quux" },
+    expect.any(FormData),
+    {},
+  );
 });
 
 it("should naturally work with boolean checkboxes", async () => {
