@@ -137,6 +137,15 @@ export const focusOrReport = (elements: HTMLElement[]) => {
   } else {
     firstFocusable?.focus();
   }
+
+  // Mobile Safari can leave a checkbox or radio offscreen after validation.
+  if (
+    firstFocusable instanceof HTMLInputElement &&
+    (firstFocusable.type === "checkbox" || firstFocusable.type === "radio") &&
+    firstFocusable.ownerDocument.activeElement !== firstFocusable
+  ) {
+    firstFocusable.scrollIntoView?.({ block: "nearest" });
+  }
 };
 
 export const focusFirst = (elements: HTMLElement[]) => {
